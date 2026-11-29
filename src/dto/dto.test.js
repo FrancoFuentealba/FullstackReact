@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { crearLoginRequestDto, crearRegistroRequestDto } from './auth.dto.js';
 import { crearProductoRequestDto, productoDesdeApiDto } from './producto.dto.js';
-import { usuarioDesdeApiDto, actualizarUsuarioRequestDto } from './usuario.dto.js';
+import { usuarioDesdeApiDto, actualizarUsuarioRequestDto, crearUsuarioRequestDto } from './usuario.dto.js';
 import { crearPedidoRequestDto, pedidoDesdeApiDto } from './pedido.dto.js';
 
 describe('DTO', () => {
@@ -47,5 +47,11 @@ describe('DTO', () => {
         expect(actualizarUsuarioRequestDto({ activo: true })).toEqual({ activo: true });
         expect(actualizarUsuarioRequestDto({ nombre: ' Ana ', email: ' A@B.cl ', rol: 'vendedor' }))
             .toEqual({ nombre: 'Ana', email: 'a@b.cl', rol: 'vendedor' });
+    });
+
+    it('usuario: crear normaliza el correo y deja el rol elegido', () => {
+        expect(crearUsuarioRequestDto({ nombre: ' Vera ', email: ' V@B.cl ', password: 'ClaveSegura123', rol: 'vendedor' }))
+            .toEqual({ nombre: 'Vera', email: 'v@b.cl', password: 'ClaveSegura123', rol: 'vendedor' });
+        expect(crearUsuarioRequestDto({ nombre: 'Ana', email: 'a@b.cl', password: 'ClaveSegura123' }).rol).toBe('cliente');
     });
 });

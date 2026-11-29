@@ -22,6 +22,8 @@ function PaginaAdminUsuarios() {
     const [formulario, setFormulario] = useState({ nombre: '', email: '', rol: 'cliente' });
     const [guardando, setGuardando] = useState(false);
     const [porDesactivar, setPorDesactivar] = useState(null);
+    const [creando, setCreando] = useState(false);
+    const [nuevo, setNuevo] = useState({ nombre: '', email: '', password: '', rol: 'cliente' });
 
     useEffect(() => {
         let vigente = true;
@@ -60,6 +62,28 @@ function PaginaAdminUsuarios() {
         }
     }
 
+    function abrirCreacion() {
+        setAviso(null);
+        setNuevo({ nombre: '', email: '', password: '', rol: 'cliente' });
+        setCreando(true);
+    }
+
+    async function crear(evento) {
+        evento.preventDefault();
+        setGuardando(true);
+
+        try {
+            const creado = await usuarioService.crearUsuarioEnAPI(nuevo, obtenerToken());
+            setUsuarios((lista) => [...lista, creado]);
+            setAviso({ tipo: 'success', texto: `Usuario ${creado.email} creado con rol ${creado.rol}.` });
+            setCreando(false);
+        } catch (error) {
+            setAviso({ tipo: 'danger', texto: error.message });
+        } finally {
+            setGuardando(false);
+        }
+    }
+
     async function desactivar(u) {
         setPorDesactivar(null);
 
@@ -84,7 +108,10 @@ function PaginaAdminUsuarios() {
 
     return (
         <PlantillaAdmin roles={['admin']}>
-            <h2 className="admin-titulo-seccion">Usuarios</h2>
+            <div className="d-flex justify-content-between align-items-center mb-3">
+                <h2 className="admin-titulo-seccion mb-0">Usuarios</h2>
+                <Boton texto="Nuevo usuario" onClick={abrirCreacion} />
+            </div>
 
             {aviso && <Alert variant={aviso.tipo}>{aviso.texto}</Alert>}
 
@@ -136,6 +163,39 @@ function PaginaAdminUsuarios() {
                     </tbody>
                 </Table>
             )}
+
+            <Modal show={creando} onHide={() => setCreando(false)}>
+                <form onSubmit={crear}>
+                    <Modal.Header closeButton>
+                        <Modal.Title>Nuevo usuario</Modal.Title>
+                    </Modal.Header>
+                    <Modal.Body>
+                        <label className="form-label" htmlFor="nuevo-nombre">Nombre</label>
+                        <input id="nuevo-nombre" className="form-control mb-3" required maxLength={120}
+                            value={nuevo.nombre} onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} />
+
+                        <label className="form-label" htmlFor="nuevo-email">Correo</label>
+                        <input id="nuevo-email" type="email" className="form-control mb-3" required
+                            value={nuevo.email} onChange={(e) => setNuevo({ ...nuevo, email: e.target.value })} />
+
+                        <label className="form-label" htmlFor="nuevo-password">Contraseña</label>
+                        <input id="nuevo-password" type="password" className="form-control mb-1" required minLength={8} maxLength={72}
+                            autoComplete="new-password"
+                            value={nuevo.password} onChange={(e) => setNuevo({ ...nuevo, password: e.target.value })} />
+                        <p className="form-text mb-3">Entre 8 y 72 caracteres.</p>
+
+                        <label className="form-label" htmlFor="nuevo-rol">Rol</label>
+                        <select id="nuevo-rol" className="form-select"
+                            value={nuevo.rol} onChange={(e) => setNuevo({ ...nuevo, rol: e.target.value })}>
+                            {ROLES.map((rol) => <option key={rol} value={rol}>{rol}</option>)}
+                        </select>
+                    </Modal.Body>
+                    <Modal.Footer>
+                        <Boton texto="Cancelar" variante="outline-secondary" onClick={() => setCreando(false)} />
+                        <Boton tipo="submit" texto={guardando ? 'Creando…' : 'Crear usuario'} deshabilitado={guardando} />
+                    </Modal.Footer>
+                </form>
+            </Modal>
 
             <Modal show={editado !== null} onHide={() => setEditado(null)}>
                 <form onSubmit={guardar}>

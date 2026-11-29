@@ -19,3 +19,13 @@ export function actualizarUsuarioRequestDto({ nombre, email, rol, activo }) {
     if (activo !== undefined) dto.activo = Boolean(activo);
     return dto;
 }
+
+// DTO de entrada para crear un usuario con rol (POST /usuarios, solo administrador).
+export function crearUsuarioRequestDto({ nombre, email, password, rol }) {
+    return {
+        nombre: String(nombre ?? '').trim(),
+        email: String(email ?? '').trim().toLowerCase(),
+        password: String(password ?? ''),
+        rol: rol ?? 'cliente',
+    };
+}
