@@ -51,7 +51,10 @@ export function validarConfirmacion(clave, confirmacion) {
 export function validarDatosCheckout(datos) {
     return {
         nombre: validarObligatorio(datos.nombre, 'El nombre es obligatorio'),
-        direccion: validarObligatorio(datos.direccion, 'La dirección es obligatoria'),
+        // Con retiro en tienda no se pide dirección.
+        direccion: datos.modalidad === 'retiro'
+            ? ''
+            : validarObligatorio(datos.direccion, 'La dirección es obligatoria'),
         tarjeta: validarTarjeta(datos.tarjeta),
     };
 }

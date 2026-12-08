@@ -21,8 +21,8 @@ function PaginaAdminPedidos() {
         (a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime(),
     );
 
-    async function alCambiarEstado(id, estado) {
-        const resultado = await cambiarEstado(id, estado);
+    async function alCambiarEstado(id, estado, codigoSeguimiento) {
+        const resultado = await cambiarEstado(id, estado, codigoSeguimiento);
 
         setAviso(resultado.ok
             ? {

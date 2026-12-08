@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ get: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), patch: vi.fn() }));
 
 vi.mock('./api.js', async (original) => ({
     ...(await original()),
-    api: { get: mocks.get },
+    api: { get: mocks.get, patch: mocks.patch },
 }));
 
-import { obtenerPedidoDesdeAPI } from './pedidoService';
+import { actualizarEstadoPedidoEnAPI, obtenerPedidoDesdeAPI } from './pedidoService';
 
 const pedidoApi = {
     id: 7,
@@ -24,7 +24,8 @@ const pedidoApi = {
 
 describe('obtenerPedidoDesdeAPI', () => {
     beforeEach(() => {
-    mocks.get.mockReset();
+        mocks.get.mockReset();
+        mocks.patch.mockReset();
     });
 
     it('consulta GET /pedidos/:id con el token y convierte la respuesta', async () => {
@@ -54,5 +55,36 @@ describe('obtenerPedidoDesdeAPI', () => {
     it('sin token no llama a la API', async () => {
         await expect(obtenerPedidoDesdeAPI(7, null)).rejects.toThrow('Inicia sesión');
         expect(mocks.get).not.toHaveBeenCalled();
+    });
+});
+
+describe('actualizarEstadoPedidoEnAPI', () => {
+    beforeEach(() => {
+        mocks.patch.mockReset();
+    });
+
+    it('envía el código de seguimiento solo cuando existe', async () => {
+        mocks.patch.mockResolvedValue({ data: { pedido: { id: 7, estado: 'despachado', codigo_seguimiento: 'CHX-1' } } });
+
+        await actualizarEstadoPedidoEnAPI(7, 'despachado', 'token-ficticio', '  CHX-1  ');
+        expect(mocks.patch).toHaveBeenLastCalledWith(
+            '/pedidos/7/estado',
+            { estado: 'despachado', codigo_seguimiento: 'CHX-1' },
+            { headers: { Authorization: 'Bearer token-ficticio' } },
+        );
+
+        await actualizarEstadoPedidoEnAPI(7, 'entregado', 'token-ficticio');
+        expect(mocks.patch).toHaveBeenLastCalledWith(
+            '/pedidos/7/estado',
+            { estado: 'entregado' },
+            { headers: { Authorization: 'Bearer token-ficticio' } },
+        );
+    });
+
+    it('muestra el mensaje de la API cuando falta el código al despachar (400)', async () => {
+        mocks.patch.mockRejectedValue({ response: { status: 400, data: { error: 'Indica el código de seguimiento para despachar el pedido' } } });
+
+        await expect(actualizarEstadoPedidoEnAPI(7, 'despachado', 'token-ficticio'))
+            .rejects.toThrow('Indica el código de seguimiento para despachar el pedido');
     });
 });

@@ -39,12 +39,17 @@ export async function listarPedidosAdminDesdeAPI(token) {
     return (resultado.pedidos ?? []).map((pedido) => pedidoDesdeApiDto(pedido));
 }
 
-export async function actualizarEstadoPedidoEnAPI(id, estado, token) {
+// `codigoSeguimiento` es opcional: el backend lo exige al despachar un pedido con despacho a domicilio.
+export async function actualizarEstadoPedidoEnAPI(id, estado, token, codigoSeguimiento) {
     exigirToken(token, 'Inicia sesión como administrador');
+
+    const cuerpo = { estado };
+    const codigo = String(codigoSeguimiento ?? '').trim();
+    if (codigo) cuerpo.codigo_seguimiento = codigo;
 
     const resultado = await pedir(api.patch(
         `/pedidos/${encodeURIComponent(id)}/estado`,
-        { estado },
+        cuerpo,
         conToken(token),
     ));
     return resultado.pedido;

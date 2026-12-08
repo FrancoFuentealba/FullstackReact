@@ -7,6 +7,7 @@ import EstadoPedido from '../components/molecules/EstadoPedido';
 import { useAuth } from '../context/AuthContext';
 import { usePedidos } from '../context/PedidosContext';
 import { useTituloPagina } from '../hooks/useTituloPagina';
+import { ETIQUETAS_MODALIDAD } from '../utils/pedidos';
 
 function PaginaMisPedidos() {
     useTituloPagina('Mis pedidos');
@@ -86,6 +87,13 @@ function PaginaMisPedidos() {
 
                         <div className="pedido-cuerpo">
                             <EstadoPedido estado={pedido.estado} />
+
+                            <p className="pedido-entrega">
+                                {ETIQUETAS_MODALIDAD[pedido.modalidad]}
+                                {pedido.modalidad === 'despacho' && pedido.seguimiento && (
+                                    <> · Seguimiento: <strong>{pedido.seguimiento}</strong></>
+                                )}
+                            </p>
 
                             <ul className="pedido-lineas">
                                 {pedido.lineas.map((linea) => (

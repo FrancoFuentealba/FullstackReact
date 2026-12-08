@@ -22,6 +22,7 @@ import PaginaAdminProductos from './pages/AdminProductos';
 import PaginaAdminPedidos from './pages/AdminPedidos';
 import PaginaAdminInventario from './pages/AdminInventario';
 import PaginaAdminUsuarios from './pages/AdminUsuarios';
+import PaginaAdminReportes from './pages/AdminReportes';
 import PaginaDetallePedido from './pages/DetallePedido';
 import RutaProtegida from './components/templates/RutaProtegida';
 
@@ -53,6 +54,7 @@ function App() {
                   <Route path="/admin/usuarios" element={<RutaProtegida roles={['admin']}><PaginaAdminUsuarios /></RutaProtegida>} />
                   <Route path="/admin/inventario" element={<RutaProtegida roles={['admin', 'vendedor']}><PaginaAdminInventario /></RutaProtegida>} />
                   <Route path="/admin/pedidos" element={<RutaProtegida roles={['admin', 'vendedor']}><PaginaAdminPedidos /></RutaProtegida>} />
+                  <Route path="/admin/reportes" element={<RutaProtegida roles={['admin']}><PaginaAdminReportes /></RutaProtegida>} />
                   <Route path="*" element={<NoEncontrado />} />
                 </Routes>
               </div>

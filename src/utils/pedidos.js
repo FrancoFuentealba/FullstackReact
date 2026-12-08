@@ -10,6 +10,12 @@ export const ETIQUETAS_ESTADO = {
     entregado: 'Entregado',
 };
 
+// Modalidades de entrega (la API acepta 'retiro' y 'despacho').
+export const ETIQUETAS_MODALIDAD = {
+    retiro: 'Retiro en tienda',
+    despacho: 'Despacho a domicilio',
+};
+
 // Revisa los items del carrito contra los productos ACTUALES del catálogo.
 // El carrito guarda una copia del producto de cuando se agregó; puede estar desactualizada
 // (otro cliente compró, el administrador cambió el precio o eliminó el producto).

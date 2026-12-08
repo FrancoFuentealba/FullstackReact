@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Table } from 'react-bootstrap';
 import PlantillaAdmin from '../components/templates/PlantillaAdmin';
 import Boton from '../components/atoms/Boton';
+import StockCritico from '../components/organisms/StockCritico';
+import { listarProductosCriticosDesdeAPI } from '../services/productoService';
+import { obtenerToken } from '../services/authService';
 import { useProductos } from '../context/ProductosContext';
 import { useTituloPagina } from '../hooks/useTituloPagina';
 
@@ -13,6 +16,24 @@ function PaginaAdminInventario() {
     const [valores, setValores] = useState({});
     const [guardando, setGuardando] = useState(null);
     const [aviso, setAviso] = useState(null);
+    const [umbral, setUmbral] = useState(5);
+    const [criticos, setCriticos] = useState([]);
+    const [cargandoCriticos, setCargandoCriticos] = useState(true);
+    const [errorCriticos, setErrorCriticos] = useState(null);
+
+    // Se vuelve a consultar al cambiar el umbral o cuando cambia el inventario (productos).
+    useEffect(() => {
+        let vigente = true;
+        setCargandoCriticos(true);
+        setErrorCriticos(null);
+
+        listarProductosCriticosDesdeAPI(umbral, obtenerToken())
+            .then((resultado) => { if (vigente) setCriticos(resultado.productos); })
+            .catch((fallo) => { if (vigente) setErrorCriticos(fallo.message); })
+            .finally(() => { if (vigente) setCargandoCriticos(false); });
+
+        return () => { vigente = false; };
+    }, [umbral, productos]);
 
     async function guardar(producto) {
         const nuevo = valores[producto.codigo];
@@ -38,6 +59,26 @@ function PaginaAdminInventario() {
         <PlantillaAdmin>
             <h2 className="admin-titulo-seccion">Inventario</h2>
             {aviso && <Alert variant={aviso.tipo}>{aviso.texto}</Alert>}
+
+            <div className="mb-3">
+                <label htmlFor="umbral-critico" className="form-label">Umbral de stock crítico</label>
+                <input
+                    id="umbral-critico"
+                    type="number"
+                    min="0"
+                    max="9999"
+                    step="1"
+                    className="form-control form-control-sm w-auto"
+                    value={umbral}
+                    onChange={(e) => {
+                        const valor = Number(e.target.value);
+                        if (Number.isInteger(valor) && valor >= 0 && valor <= 9999) setUmbral(valor);
+                    }}
+                />
+            </div>
+            <StockCritico productos={criticos} umbral={umbral} cargando={cargandoCriticos} error={errorCriticos} />
+
+            <h3 className="admin-titulo-seccion mt-4">Todos los productos</h3>
 
             <Table responsive striped bordered hover className="tabla-admin">
                 <thead className="table-dark">

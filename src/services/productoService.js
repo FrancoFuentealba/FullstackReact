@@ -43,3 +43,17 @@ export async function eliminarProductoEnAPI(codigo, token) {
     exigirToken(token);
     return pedir(api.delete(`/productos/${encodeURIComponent(codigo)}`, conToken(token)));
 }
+
+
+// Productos con stock menor o igual al umbral (admin y vendedor). GET /productos/criticos?umbral=
+export async function listarProductosCriticosDesdeAPI(umbral, token) {
+    exigirToken(token);
+    const resultado = await pedir(api.get('/productos/criticos', {
+        ...conToken(token),
+        params: { umbral },
+    }));
+    return {
+        umbral: Number(resultado.umbral),
+        productos: (resultado.productos ?? []).map(productoDesdeApiDto),
+    };
+}

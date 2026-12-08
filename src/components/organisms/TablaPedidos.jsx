@@ -1,16 +1,34 @@
+import { useState } from 'react';
 import { Table } from 'react-bootstrap';
 import Precio from '../atoms/Precio';
 import Selector from '../atoms/Selector';
-import { ESTADOS_PEDIDO, ETIQUETAS_ESTADO } from '../../utils/pedidos';
+import Boton from '../atoms/Boton';
+import { ESTADOS_PEDIDO, ETIQUETAS_ESTADO, ETIQUETAS_MODALIDAD } from '../../utils/pedidos';
 
 const OPCIONES_ESTADO = ESTADOS_PEDIDO.map((estado) => ({ valor: estado, texto: ETIQUETAS_ESTADO[estado] }));
 
-// Tabla de pedidos para el administrador
+// Tabla de pedidos para el administrador y el vendedor.
+// En los pedidos con despacho se puede indicar el código de seguimiento; la API lo exige al despachar.
 function TablaPedidos(props) {
     const pedidos = props.pedidos || [];
+    const [codigos, setCodigos] = useState({});
 
-    function alCambiar(id, evento) {
-        if (props.onCambiarEstado) props.onCambiarEstado(id, evento.target.value);
+    function codigoDe(pedido) {
+        return codigos[pedido.id] ?? pedido.seguimiento ?? '';
+    }
+
+    function alCambiar(pedido, evento) {
+        if (props.onCambiarEstado) {
+            const codigo = codigoDe(pedido).trim();
+            if (codigo) props.onCambiarEstado(pedido.id, evento.target.value, codigo);
+            else props.onCambiarEstado(pedido.id, evento.target.value);
+        }
+    }
+
+    function guardarCodigo(pedido) {
+        if (props.onCambiarEstado) {
+            props.onCambiarEstado(pedido.id, pedido.estado, codigoDe(pedido).trim());
+        }
     }
 
     return (
@@ -22,6 +40,7 @@ function TablaPedidos(props) {
                     <th>Cliente</th>
                     <th>Productos</th>
                     <th>Total</th>
+                    <th>Entrega</th>
                     <th>Estado</th>
                     <th>Detalle</th>
                 </tr>
@@ -45,6 +64,31 @@ function TablaPedidos(props) {
                         </td>
                         <td><Precio valor={pedido.total} /></td>
                         <td>
+                            <span>{ETIQUETAS_MODALIDAD[pedido.modalidad] ?? ETIQUETAS_MODALIDAD.despacho}</span>
+                            {pedido.modalidad === 'retiro' ? null : (
+                                <div className="tabla-pedidos-seguimiento">
+                                    <label htmlFor={`seguimiento-${pedido.id}`} className="visually-hidden">
+                                        Código de seguimiento del pedido {pedido.id}
+                                    </label>
+                                    <input
+                                        id={`seguimiento-${pedido.id}`}
+                                        type="text"
+                                        maxLength={60}
+                                        className="form-control form-control-sm"
+                                        placeholder="Código de seguimiento"
+                                        value={codigoDe(pedido)}
+                                        onChange={(evento) => setCodigos({ ...codigos, [pedido.id]: evento.target.value })}
+                                    />
+                                    <Boton
+                                        texto="Guardar código"
+                                        variante="warning"
+                                        className="btn-sm mt-1"
+                                        onClick={() => guardarCodigo(pedido)}
+                                    />
+                                </div>
+                            )}
+                        </td>
+                        <td>
                             <label htmlFor={`estado-${pedido.id}`} className="visually-hidden">
                                 Estado del pedido {pedido.id}
                             </label>
@@ -52,7 +96,7 @@ function TablaPedidos(props) {
                                 id={`estado-${pedido.id}`}
                                 opciones={OPCIONES_ESTADO}
                                 valor={pedido.estado}
-                                onChange={(evento) => alCambiar(pedido.id, evento)}
+                                onChange={(evento) => alCambiar(pedido, evento)}
                             />
                         </td>
                         <td>
@@ -64,7 +108,7 @@ function TablaPedidos(props) {
                 ))}
                 {pedidos.length === 0 && (
                     <tr>
-                        <td colSpan={7} className="text-center">Aún no hay pedidos.</td>
+                        <td colSpan={8} className="text-center">Aún no hay pedidos.</td>
                     </tr>
                 )}
             </tbody>

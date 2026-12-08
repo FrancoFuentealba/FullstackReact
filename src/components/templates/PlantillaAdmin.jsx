@@ -9,6 +9,7 @@ const SECCIONES = [
     { ruta: '/admin/usuarios', texto: 'Usuarios', roles: ['admin'] },
     { ruta: '/admin/inventario', texto: 'Inventario', roles: ['admin', 'vendedor'] },
     { ruta: '/admin/pedidos', texto: 'Pedidos', roles: ['admin', 'vendedor'] },
+    { ruta: '/admin/reportes', texto: 'Reportes', roles: ['admin'] },
 ];
 
 function PlantillaAdmin(props) {

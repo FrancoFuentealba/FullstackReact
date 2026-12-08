@@ -40,7 +40,27 @@ describe('FormularioCheckout', () => {
 
         expect(onPagar).toHaveBeenCalledWith({
             nombre: 'Ana Pérez',
+            modalidad: 'despacho',
             direccion: 'Av. Siempre Viva 123',
+            tarjetaFinal: '4242',
+        });
+    });
+
+    it('con retiro en tienda no pide dirección y la entrega vacía', async () => {
+        const onPagar = vi.fn();
+        render(<FormularioCheckout onPagar={onPagar} />);
+
+        await userEvent.selectOptions(screen.getByLabelText('Modalidad de entrega'), 'retiro');
+        expect(screen.queryByLabelText('Dirección de envío')).not.toBeInTheDocument();
+
+        await userEvent.type(screen.getByLabelText('Nombre completo'), 'Ana Pérez');
+        await userEvent.type(screen.getByLabelText('Número de Tarjeta'), '4242 4242 4242 4242');
+        await userEvent.click(screen.getByRole('button', { name: /confirmar pago/i }));
+
+        expect(onPagar).toHaveBeenCalledWith({
+            nombre: 'Ana Pérez',
+            modalidad: 'retiro',
+            direccion: '',
             tarjetaFinal: '4242',
         });
     });

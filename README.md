@@ -72,12 +72,12 @@ Las pruebas `*.test.js` y `*.test.jsx` están junto al módulo relacionado. Vite
 | `/catalogo`, `/categorias`, `/categorias/:nombre` | Catálogo y categorías |
 | `/ofertas`, `/buscar?q=` | Ofertas y búsqueda |
 | `/producto/:id` | Detalle de producto |
-| `/carrito`, `/checkout` | Carrito y compra |
+| `/carrito`, `/checkout` | Carrito y compra (retiro en tienda o despacho a domicilio) |
 | `/compra-exitosa`, `/compra-fallida` | Resultado de la compra |
 | `/login`, `/registro` | Sesión y registro |
 | `/mis-pedidos`, `/pedidos/:id` | Historial y detalle de pedido (sesión; el detalle ajeno devuelve 403) |
-| `/admin/pedidos`, `/admin/inventario` | Admin y vendedor |
-| `/admin/productos`, `/admin/usuarios` | Solo admin |
+| `/admin/pedidos`, `/admin/inventario` | Admin y vendedor (seguimiento de despachos y stock crítico) |
+| `/admin/productos`, `/admin/usuarios`, `/admin/reportes` | Solo admin (reportes de ventas por período) |
 
 `/checkout` también exige sesión. Cualquier otra ruta muestra la página de no encontrado.
 

@@ -94,18 +94,16 @@ export function PedidosProvider({ children }) {
         return { ok: true, pedido };
     }
 
-    async function cambiarEstado(id, estado) {
+    async function cambiarEstado(id, estado, codigoSeguimiento) {
         try {
             const token = obtenerToken();
-            const actualizado = await pedidoService.actualizarEstadoPedidoEnAPI(
-                id,
-                estado,
-                token,
-            );
+            // El código solo viaja cuando existe (despacho a domicilio).
+            const argumentos = codigoSeguimiento ? [id, estado, token, codigoSeguimiento] : [id, estado, token];
+            const actualizado = await pedidoService.actualizarEstadoPedidoEnAPI(...argumentos);
 
             setPedidos((actuales) => actuales.map((pedido) => (
                 String(pedido.id) === String(id)
-                    ? { ...pedido, estado: actualizado.estado }
+                    ? { ...pedido, estado: actualizado.estado, seguimiento: actualizado.codigo_seguimiento ?? null }
                     : pedido
             )));
 

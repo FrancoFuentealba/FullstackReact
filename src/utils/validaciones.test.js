@@ -7,6 +7,7 @@ import {
     validarTarjeta,
     validarConfirmacion,
     validarDatosProducto,
+    validarDatosCheckout,
     sinErrores,
 } from './validaciones';
 
@@ -121,3 +122,17 @@ describe('validarDatosProducto y sinErrores', () => {
     
 });
 
+
+
+describe('validarDatosCheckout y la modalidad de entrega', () => {
+    const base = { nombre: 'Ana', direccion: '', tarjeta: '4242 4242 4242 4242' };
+
+    it('exige dirección cuando es despacho (o no se indica modalidad)', () => {
+        expect(validarDatosCheckout(base).direccion).toBe('La dirección es obligatoria');
+        expect(validarDatosCheckout({ ...base, modalidad: 'despacho' }).direccion).toBe('La dirección es obligatoria');
+    });
+
+    it('no exige dirección con retiro en tienda', () => {
+        expect(sinErrores(validarDatosCheckout({ ...base, modalidad: 'retiro' }))).toBe(true);
+    });
+});

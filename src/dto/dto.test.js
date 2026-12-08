@@ -27,6 +27,7 @@ describe('DTO', () => {
             items: [{ producto: { codigo: 'A', precio: 99 }, cantidad: 2 }],
             cliente: { nombre: 'Ana', direccion: 'Calle 1', tarjetaFinal: '1234' },
         })).toEqual({
+            modalidad: 'despacho',
             cliente: { nombre: 'Ana', direccion: 'Calle 1' },
             items: [{ codigo: 'A', cantidad: 2 }],
         });
@@ -38,6 +39,29 @@ describe('DTO', () => {
         });
         expect(pedido).toMatchObject({ id: '7', total: 300, usuario: 'a@b.cl' });
         expect(pedido.lineas[0]).toMatchObject({ cantidad: 2, precio: 150, subtotal: 300 });
+    });
+
+    it('pedido: con retiro en tienda no se envía dirección y la respuesta trae modalidad y seguimiento', () => {
+        expect(crearPedidoRequestDto({
+            items: [{ producto: { codigo: 'A' }, cantidad: 1 }],
+            cliente: { nombre: 'Ana', direccion: 'ignorada', modalidad: 'retiro' },
+        })).toEqual({
+            modalidad: 'retiro',
+            cliente: { nombre: 'Ana' },
+            items: [{ codigo: 'A', cantidad: 1 }],
+        });
+
+        expect(pedidoDesdeApiDto({
+            id: 8, fecha: 'f', estado: 'despachado', total_clp: '100', usuario: 'a@b.cl',
+            nombre_destinatario: 'Ana', direccion_entrega: 'Calle 1',
+            modalidad: 'despacho', codigo_seguimiento: 'CHX-1', lineas: [],
+        })).toMatchObject({ modalidad: 'despacho', seguimiento: 'CHX-1' });
+
+        // Pedidos antiguos sin los campos nuevos se tratan como despacho sin código.
+        expect(pedidoDesdeApiDto({
+            id: 9, fecha: 'f', estado: 'preparacion', total_clp: '1', nombre_destinatario: 'A',
+            direccion_entrega: 'x', lineas: [],
+        })).toMatchObject({ modalidad: 'despacho', seguimiento: null });
     });
 
     it('usuario: la salida usa id texto y la entrada solo envía lo que cambia', () => {
