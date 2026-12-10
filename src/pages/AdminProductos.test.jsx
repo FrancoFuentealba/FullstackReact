@@ -25,6 +25,10 @@ vi.mock('../context/ProductosContext', () => ({
     }),
 }));
 
+vi.mock('../services/categoriaService', () => ({
+    listarCategoriasDesdeAPI: () => Promise.resolve([]),
+}));
+
 function mostrarPagina() {
     return render(
         <MemoryRouter initialEntries={['/admin/productos']}>

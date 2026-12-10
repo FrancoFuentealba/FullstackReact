@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Alert, Modal, Table } from 'react-bootstrap';
 import PlantillaAdmin from '../components/templates/PlantillaAdmin';
 import Boton from '../components/atoms/Boton';
@@ -14,6 +15,7 @@ const ROLES = ['cliente', 'vendedor', 'admin'];
 function PaginaAdminUsuarios() {
     useTituloPagina('Admin · Usuarios');
 
+    const navigate = useNavigate();
     const { usuario: yo } = useAuth();
     const [usuarios, setUsuarios] = useState([]);
     const [cargando, setCargando] = useState(true);
@@ -150,6 +152,7 @@ function PaginaAdminUsuarios() {
                                     <td>{u.activo ? 'Activo' : 'Desactivado'}</td>
                                     <td>
                                         <Boton texto="Editar" variante="warning" className="me-2 btn-sm" onClick={() => abrirEdicion(u)} />
+                                        <Boton texto="Ver pedidos" variante="info" className="me-2 btn-sm" onClick={() => navigate(`/admin/pedidos?usuario=${encodeURIComponent(u.email)}`)} />
                                         {u.activo
                                             ? <Boton texto="Desactivar" variante="danger" className="btn-sm" deshabilitado={esYo} onClick={() => setPorDesactivar(u)} />
                                             : <Boton texto="Reactivar" variante="success" className="btn-sm" onClick={() => reactivar(u)} />}

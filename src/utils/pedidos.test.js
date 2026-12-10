@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { revisarItems, calcularTotalPedido, filtrarPorUsuario, ESTADOS_PEDIDO, ETIQUETAS_ESTADO } from './pedidos';
+import { revisarItems, calcularTotalPedido, filtrarPorUsuario, filtrarPedidosPorCliente, ESTADOS_PEDIDO, ETIQUETAS_ESTADO } from './pedidos';
 
 // Catálogo ACTUAL.
 const catalogo = [
@@ -94,3 +94,21 @@ describe('ETIQUETAS_ESTADO', () => {
     });
 });
 
+
+describe('filtrarPedidosPorCliente', () => {
+    const pedidos = [
+        { id: '1', usuario: 'ana@correo.cl', cliente: { nombre: 'Ana Pérez' } },
+        { id: '2', usuario: 'beto@correo.cl', cliente: { nombre: 'Beto Soto' } },
+    ];
+
+    it('sin texto devuelve todos los pedidos', () => {
+        expect(filtrarPedidosPorCliente(pedidos, '')).toHaveLength(2);
+        expect(filtrarPedidosPorCliente(pedidos, '   ')).toHaveLength(2);
+    });
+
+    it('filtra por correo o por nombre, sin distinguir mayúsculas', () => {
+        expect(filtrarPedidosPorCliente(pedidos, 'BETO@correo.cl').map((p) => p.id)).toEqual(['2']);
+        expect(filtrarPedidosPorCliente(pedidos, 'pérez').map((p) => p.id)).toEqual(['1']);
+        expect(filtrarPedidosPorCliente(pedidos, 'nadie')).toEqual([]);
+    });
+});

@@ -3,6 +3,7 @@ import { crearLoginRequestDto, crearRegistroRequestDto } from './auth.dto.js';
 import { crearProductoRequestDto, productoDesdeApiDto } from './producto.dto.js';
 import { usuarioDesdeApiDto, actualizarUsuarioRequestDto, crearUsuarioRequestDto } from './usuario.dto.js';
 import { crearPedidoRequestDto, pedidoDesdeApiDto } from './pedido.dto.js';
+import { categoriaDesdeApiDto, categoriaRequestDto } from './categoria.dto.js';
 
 describe('DTO', () => {
     it('auth: normaliza correo y renombra clave a password', () => {
@@ -77,5 +78,12 @@ describe('DTO', () => {
         expect(crearUsuarioRequestDto({ nombre: ' Vera ', email: ' V@B.cl ', password: 'ClaveSegura123', rol: 'vendedor' }))
             .toEqual({ nombre: 'Vera', email: 'v@b.cl', password: 'ClaveSegura123', rol: 'vendedor' });
         expect(crearUsuarioRequestDto({ nombre: 'Ana', email: 'a@b.cl', password: 'ClaveSegura123' }).rol).toBe('cliente');
+    });
+
+    it('categoría: la salida usa id texto y cantidad numérica; la entrada recorta el nombre', () => {
+        expect(categoriaDesdeApiDto({ id: 4, nombre: 'Bajos', productos: '2' }))
+            .toEqual({ id: '4', nombre: 'Bajos', cantidad: 2 });
+        expect(categoriaDesdeApiDto({ id: 5, nombre: 'Vientos' })).toMatchObject({ cantidad: 0 });
+        expect(categoriaRequestDto({ nombre: '  Vientos ' })).toEqual({ nombre: 'Vientos' });
     });
 });

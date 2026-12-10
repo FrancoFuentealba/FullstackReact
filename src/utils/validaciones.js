@@ -76,3 +76,28 @@ export function validarDatosProducto(datos, exigirCodigo = true) {
 export function sinErrores(errores) {
     return Object.values(errores).every((mensaje) => mensaje === '');
 }
+
+// Texto largo (mensaje de contacto): obligatorio, con largo mínimo y máximo.
+export function validarMensaje(valor, minimo = 10, maximo = 2000) {
+    const texto = String(valor ?? '').trim();
+    if (texto === '') return 'El mensaje es obligatorio';
+    if (texto.length < minimo) return `El mensaje debe tener al menos ${minimo} caracteres`;
+    if (texto.length > maximo) return `El mensaje no puede superar los ${maximo} caracteres`;
+    return '';
+}
+
+export function validarDatosContacto(datos) {
+    return {
+        nombre: validarObligatorio(datos.nombre, 'El nombre es obligatorio'),
+        email: validarEmail(datos.email),
+        asunto: validarObligatorio(datos.asunto, 'El asunto es obligatorio'),
+        mensaje: validarMensaje(datos.mensaje),
+    };
+}
+
+export function validarDatosPerfil(datos) {
+    return {
+        nombre: validarObligatorio(datos.nombre, 'El nombre es obligatorio'),
+        email: validarEmail(datos.email),
+    };
+}

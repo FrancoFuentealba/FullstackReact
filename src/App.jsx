@@ -23,6 +23,13 @@ import PaginaAdminPedidos from './pages/AdminPedidos';
 import PaginaAdminInventario from './pages/AdminInventario';
 import PaginaAdminUsuarios from './pages/AdminUsuarios';
 import PaginaAdminReportes from './pages/AdminReportes';
+import PaginaAdminCategorias from './pages/AdminCategorias';
+import PaginaPerfil from './pages/Perfil';
+import PaginaNosotros from './pages/Nosotros';
+import PaginaContacto from './pages/Contacto';
+import PaginaUbicacion from './pages/Ubicacion';
+import PaginaBlog from './pages/Blog';
+import PaginaBlogDetalle from './pages/BlogDetalle';
 import PaginaDetallePedido from './pages/DetallePedido';
 import RutaProtegida from './components/templates/RutaProtegida';
 
@@ -46,6 +53,12 @@ function App() {
                   <Route path="/compra-exitosa" element={<PaginaCompraExitosa />} />
                   <Route path="/compra-fallida" element={<PaginaCompraFallida />} />
                   <Route path="/carrito" element={<PaginaCarrito />} />
+                  <Route path="/nosotros" element={<PaginaNosotros />} />
+                  <Route path="/contacto" element={<PaginaContacto />} />
+                  <Route path="/ubicacion" element={<PaginaUbicacion />} />
+                  <Route path="/blog" element={<PaginaBlog />} />
+                  <Route path="/blog/:slug" element={<PaginaBlogDetalle />} />
+                  <Route path="/perfil" element={<RutaProtegida><PaginaPerfil /></RutaProtegida>} />
                   <Route path="/login" element={<PaginaLogin />} />
                   <Route path="/registro" element={<PaginaRegistro />} />
                   <Route path="/pedidos/:id" element={<RutaProtegida><PaginaDetallePedido /></RutaProtegida>} />
@@ -54,6 +67,7 @@ function App() {
                   <Route path="/admin/usuarios" element={<RutaProtegida roles={['admin']}><PaginaAdminUsuarios /></RutaProtegida>} />
                   <Route path="/admin/inventario" element={<RutaProtegida roles={['admin', 'vendedor']}><PaginaAdminInventario /></RutaProtegida>} />
                   <Route path="/admin/pedidos" element={<RutaProtegida roles={['admin', 'vendedor']}><PaginaAdminPedidos /></RutaProtegida>} />
+                  <Route path="/admin/categorias" element={<RutaProtegida roles={['admin']}><PaginaAdminCategorias /></RutaProtegida>} />
                   <Route path="/admin/reportes" element={<RutaProtegida roles={['admin']}><PaginaAdminReportes /></RutaProtegida>} />
                   <Route path="*" element={<NoEncontrado />} />
                 </Routes>

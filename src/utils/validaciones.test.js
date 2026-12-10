@@ -8,6 +8,9 @@ import {
     validarConfirmacion,
     validarDatosProducto,
     validarDatosCheckout,
+    validarMensaje,
+    validarDatosContacto,
+    validarDatosPerfil,
     sinErrores,
 } from './validaciones';
 
@@ -134,5 +137,30 @@ describe('validarDatosCheckout y la modalidad de entrega', () => {
 
     it('no exige dirección con retiro en tienda', () => {
         expect(sinErrores(validarDatosCheckout({ ...base, modalidad: 'retiro' }))).toBe(true);
+    });
+});
+
+describe('validarMensaje y formularios de contacto y perfil', () => {
+    it('exige un mensaje de entre 10 y 2000 caracteres', () => {
+        expect(validarMensaje('')).toBe('El mensaje es obligatorio');
+        expect(validarMensaje('corto')).toMatch(/al menos 10/);
+        expect(validarMensaje('a'.repeat(2001))).toMatch(/2000/);
+        expect(validarMensaje('Hola, quisiera consultar por stock.')).toBe('');
+    });
+
+    it('el contacto valida nombre, correo, asunto y mensaje', () => {
+        const errores = validarDatosContacto({ nombre: '', email: 'sin-arroba', asunto: ' ', mensaje: 'x' });
+        expect(errores.nombre).toBe('El nombre es obligatorio');
+        expect(errores.email).toBe('Ingresa un correo válido');
+        expect(errores.asunto).toBe('El asunto es obligatorio');
+        expect(errores.mensaje).not.toBe('');
+        expect(sinErrores(validarDatosContacto({
+            nombre: 'Ana', email: 'ana@correo.cl', asunto: 'Consulta', mensaje: 'Un mensaje suficientemente largo',
+        }))).toBe(true);
+    });
+
+    it('el perfil valida nombre y correo', () => {
+        expect(validarDatosPerfil({ nombre: '', email: 'x' }).nombre).toBe('El nombre es obligatorio');
+        expect(sinErrores(validarDatosPerfil({ nombre: 'Ana', email: 'ana@correo.cl' }))).toBe(true);
     });
 });

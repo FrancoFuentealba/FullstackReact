@@ -60,3 +60,12 @@ export function filtrarPorUsuario(pedidos, email) {
     const buscado = String(email).trim().toLowerCase();
     return pedidos.filter((pedido) => String(pedido.usuario ?? '').toLowerCase() === buscado);
 }
+
+// Filtra los pedidos por cliente (nombre o correo); sin texto devuelve todos. Se usa en el panel del personal.
+export function filtrarPedidosPorCliente(pedidos, texto) {
+    const buscado = String(texto ?? '').trim().toLowerCase();
+    if (!buscado) return pedidos;
+    return pedidos.filter((pedido) => (
+        `${pedido.cliente?.nombre ?? ''} ${pedido.usuario ?? ''}`.toLowerCase().includes(buscado)
+    ));
+}

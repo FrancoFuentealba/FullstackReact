@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Alert } from 'react-bootstrap';
 import PlantillaAdmin from '../components/templates/PlantillaAdmin';
 import TablaPedidos from '../components/organisms/TablaPedidos';
 import { usePedidos } from '../context/PedidosContext';
 import { useTituloPagina } from '../hooks/useTituloPagina';
-import { ETIQUETAS_ESTADO } from '../utils/pedidos';
+import { ETIQUETAS_ESTADO, filtrarPedidosPorCliente } from '../utils/pedidos';
 
 function PaginaAdminPedidos() {
     useTituloPagina('Admin · Pedidos');
@@ -17,7 +18,10 @@ function PaginaAdminPedidos() {
     } = usePedidos();
 
     const [aviso, setAviso] = useState(null);
-    const ordenados = [...pedidos].sort(
+    // El filtro por cliente se puede abrir desde Usuarios: /admin/pedidos?usuario=correo
+    const [parametros, setParametros] = useSearchParams();
+    const filtro = parametros.get('usuario') ?? '';
+    const ordenados = [...filtrarPedidosPorCliente(pedidos, filtro)].sort(
         (a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime(),
     );
 
@@ -41,6 +45,19 @@ function PaginaAdminPedidos() {
 
             {aviso && <Alert variant={aviso.tipo}>{aviso.texto}</Alert>}
             {errorMisPedidos && <Alert variant="danger">{errorMisPedidos}</Alert>}
+
+            <div className="reporte-filtros">
+                <div>
+                    <label htmlFor="filtro-cliente" className="form-label">Filtrar por cliente (nombre o correo)</label>
+                    <input
+                        id="filtro-cliente" type="search" className="form-control form-control-sm"
+                        value={filtro}
+                        onChange={(e) => setParametros(e.target.value ? { usuario: e.target.value } : {}, { replace: true })}
+                    />
+                </div>
+            </div>
+            {filtro && <p role="status">{ordenados.length} pedido(s) de «{filtro}».</p>}
+
             {cargandoMisPedidos
                 ? <p role="status">Cargando pedidos…</p>
                 : <TablaPedidos pedidos={ordenados} onCambiarEstado={alCambiarEstado} />}

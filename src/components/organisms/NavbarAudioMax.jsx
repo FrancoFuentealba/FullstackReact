@@ -54,6 +54,7 @@ function NavbarAudioMax(props) {
                                     <Nav.Link href="/mis-pedidos" onClick={(e) => ir(e, '/mis-pedidos')} className="nav-link-audiomax">Mis pedidos</Nav.Link>
                                 )}
 
+                                <Nav.Link href="/perfil" onClick={(e) => ir(e, '/perfil')} className="nav-link-audiomax">Mi perfil</Nav.Link>
                                 <Nav.Link href="/" onClick={alCerrarSesion} className="nav-link-salir">Cerrar sesión</Nav.Link>
                             </>
                         ) : (

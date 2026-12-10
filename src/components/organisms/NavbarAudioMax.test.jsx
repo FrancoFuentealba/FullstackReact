@@ -20,6 +20,7 @@ describe('NavbarAudioMax', () => {
 
         expect(screen.getByText('Hola, Ana')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Mis pedidos' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Mi perfil' })).toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Iniciar sesion' })).not.toBeInTheDocument();
     });

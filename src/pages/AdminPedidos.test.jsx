@@ -129,4 +129,20 @@ describe('PaginaAdminPedidos conectada a la API', () => {
             'El pedido PED-DB-1 ahora está "Entregado".',
         )).toBeInTheDocument();
     });
+
+    it('filtra los pedidos por cliente (nombre o correo)', async () => {
+        mocks.listarPedidosAdminDesdeAPI.mockResolvedValue([
+            pedidoPrueba,
+            { ...pedidoPrueba, id: 'PED-DB-2', usuario: 'beto@example.com', cliente: { nombre: 'Beto Soto', direccion: 'Calle 2' } },
+        ]);
+
+        mostrarPagina();
+
+        expect(await screen.findByText('PED-DB-2')).toBeInTheDocument();
+
+        await userEvent.type(screen.getByLabelText(/Filtrar por cliente/), 'beto@example.com');
+
+        expect(screen.getByText('PED-DB-2')).toBeInTheDocument();
+        expect(screen.queryByText('PED-DB-1')).not.toBeInTheDocument();
+    });
 });
