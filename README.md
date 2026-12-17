@@ -1,6 +1,7 @@
 # AudioMax · Sonido Vivo
 
 **Equipo:** Los Androides
+**Sección:** 005D
 **Integrantes:** Cristóbal Aguilera, Franco Fuentealba Arce y Aaron Hernández
 **Asignatura:** DSY1104 · Desarrollo Fullstack II · 2026
 **Caso:** Sonido Vivo (AudioMax)
@@ -13,7 +14,7 @@
 
 ## Descripción y funcionalidades
 
-Sitio web para vender instrumentos y accesorios musicales. Incluye catálogo, filtros por categoría, búsqueda y ofertas; detalle de productos; carrito; registro e inicio de sesión con tres roles (cliente, vendedor, admin); checkout de pago simulado; historial y detalle de pedidos; y paneles de administración de productos, inventario, pedidos y usuarios (incluida la creación de usuarios con rol).
+Sitio web para vender instrumentos, equipos de sonido y accesorios. Incluye catálogo, filtros por categoría, búsqueda y ofertas; detalle de productos; carrito; registro e inicio de sesión con tres roles (cliente, vendedor, admin); checkout con retiro en tienda o despacho a domicilio y comprobante del pedido; historial, detalle y seguimiento de pedidos; perfil editable; y páginas informativas (nosotros, contacto, ubicación con mapa y blog). Los paneles de administración cubren productos, categorías, inventario con alerta de stock crítico, pedidos (con código de seguimiento en los despachos), usuarios (incluida la creación con rol) y reportes de ventas por período.
 
 El frontend consulta el catálogo, autentica usuarios y envía compras e historial al backend. El stock y los precios definitivos se validan/calculan en servidor. El backend es responsable de persistir usuarios, catálogo y pedidos en PostgreSQL.
 
@@ -44,7 +45,7 @@ Sin esa variable el proxy apunta a `http://127.0.0.1:3000`. En producción, la c
 
 No se publican credenciales de prueba en este README. Registra una cuenta cliente desde `/registro` y úsala para iniciar sesión. El alta pública siempre asigna el rol `cliente`; las cuentas `admin` se provisionan mediante un procedimiento restringido en backend/base de datos. No almacenar ni compartir contraseñas o tokens en Git, capturas, consola o informes.
 
-**Roles:** `cliente` (compra y ve sus pedidos), `vendedor` (pedidos e inventario) y `admin` (todo lo anterior, más productos y usuarios). Un admin crea cuentas con rol desde `/admin/usuarios`.
+**Roles:** cliente (compra, ve sus pedidos y edita su perfil), vendedor (pedidos con seguimiento e inventario con stock crítico) y admin (todo lo anterior, más productos, categorías, usuarios y reportes de ventas). Un admin crea cuentas con rol desde /admin/usuarios.
 
 **Sesión:** el token y el usuario se guardan en `sessionStorage` (clave `sesion`): se conservan al recargar la pestaña y se borran al cerrar la pestaña, cerrar sesión, expirar el token (1 h) o recibir un `401`. Al cargar la aplicación se llama a `GET /api/v1/usuarios/:id` para confirmar que el token siga vigente y la cuenta activa; si no, se limpia la sesión. Las rutas privadas usan el guard `RutaProtegida`, que redirige a `/login` si no hay sesión o el rol no alcanza. El carrito persiste por separado.
 
@@ -57,6 +58,7 @@ src/
 ├── context/          # Estado compartido: carrito, productos, autenticación y pedidos
 ├── services/         # Capa de servicios sobre Axios (api.js), sesión (sesion.js) y un servicio por recurso
 ├── dto/              # Mapeo entre las respuestas del backend y los modelos del frontend
+├── data/             # Datos estáticos: tienda (dirección y mapa) y blog
 ├── hooks/            # Hooks propios
 ├── utils/            # Validaciones y funciones reutilizables
 └── App.jsx           # Providers y rutas
@@ -87,8 +89,11 @@ Flujo de capas: Página → Context → Service → `api.js` (Axios, agrega el `
 
 ## Pruebas y estado
 
-Las pruebas se ejecutan con `npm run test:run` (Vitest + Testing Library); el equipo confirmó que pasan en la rama `main`. Vuelve a ejecutar `npm run test:run` y `npm run build` después de cualquier cambio local. La verificación real de endpoints, roles y base de datos se describe en el [README del backend](https://github.com/aaronhernandez2006/sonidovivo-backend#avance-y-resultados-comprobados).
+Las pruebas se ejecutan con `npm run test:run` (Vitest + Testing Library). Para medir la cobertura se usa `npm run test:cov`: la última medición fue de 71 % de sentencias y 71 % de líneas (el detalle está en el documento de cobertura del testing, en la carpeta de Drive). Vuelve a ejecutar `npm run test:run` y `npm run build` después de cualquier cambio local.
 
 ## Material académico
 
-ERS y documentos del equipo: [carpeta Google Drive](https://drive.google.com/drive/u/2/folders/1_5g77gu0gb3D_mR7W476sDRTItrswFoy). El ERD está en el [README del backend](https://github.com/aaronhernandez2006/sonidovivo-backend#modelo-de-datos).
+## Material académico
+
+- [Documentación del proyecto](https://drive.google.com/drive/folders/1_5g77gu0gb3D_mR7W476sDRTItrswFoy?usp=drive_link): ERS, manual de usuario, documento de cobertura del testing y video de presentacion EFT.
+- El ERD está en el [README del backend](https://github.com/aaronhernandez2006/sonidovivo-backend#modelo-de-datos).
